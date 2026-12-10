@@ -201,7 +201,7 @@ const MODULES: { title: string; body: string; visual: (props: Live) => ReactNode
  */
 export default function ModuleCards({ live }: Live) {
   return (
-    <ul className="mx-auto flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:grid md:w-[min(1280px,calc(100%-64px))] md:grid-cols-4 md:gap-4 md:overflow-visible md:px-0 md:pb-0">
+    <ul className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:mx-auto md:grid md:w-[min(1280px,calc(100%-64px))] md:grid-cols-4 md:gap-4 md:overflow-visible md:px-0 md:pb-0">
       {MODULES.map(({ title, body, visual: Visual }, i) => (
         <li
           key={title}
