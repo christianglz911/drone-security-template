@@ -27,7 +27,7 @@ export function TargetLock({ live }: { live: boolean }) {
         live ? "opacity-100 motion-safe:animate-close-in" : "opacity-0",
       )}
     >
-      <HudBrackets tone="alert" offset={10} />
+      <HudBrackets tone="alert" />
       <svg viewBox="0 0 100 100" className="size-full opacity-90">
         <path d={GRID} stroke="currentColor" strokeWidth={HUD.line} strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
       </svg>

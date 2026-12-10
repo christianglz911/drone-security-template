@@ -47,14 +47,6 @@ export interface TopoBackgroundProps {
   className?: string;
   /** Content shown over the map. */
   children: ReactNode;
-  /** Height difference between two contour lines. Lower draws more lines. */
-  interval?: number;
-  /** How fast the terrain drifts. 0 holds it still. */
-  speed?: number;
-  /** Raise a hill under the cursor and send a ripple on click. */
-  interactive?: boolean;
-  /** Seed for the terrain, so a page always opens on the same map. */
-  seed?: number;
   /**
    * Stop drawing, as when off screen. For when other content covers the map,
    * which an IntersectionObserver can't see.
@@ -62,6 +54,10 @@ export interface TopoBackgroundProps {
   paused?: boolean;
 }
 
+// Seed for the terrain, so the page always opens on the same map.
+const SEED = 26;
+// Height difference between two contour lines. Lower draws more lines.
+const INTERVAL = 0.07;
 // Distance between field samples, in CSS px. Contours are traced through
 // this grid, so it trades smoothness for work per frame.
 const CELL = 12;
@@ -308,10 +304,6 @@ function stepHill(hill: Hill, dt: number) {
 export default function TopoBackground({
   className,
   children,
-  interval = 0.07,
-  speed = 1,
-  interactive = true,
-  seed = 26,
   paused = false,
 }: TopoBackgroundProps) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -336,7 +328,7 @@ export default function TopoBackground({
     const reduceMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
-    const noise = createNoise(seed);
+    const noise = createNoise(SEED);
 
     let width = 0;
     let height = 0;
@@ -421,7 +413,7 @@ export default function TopoBackground({
       sample(now);
       const minor = new Path2D();
       const major = new Path2D();
-      traceContours(field, cols, rows, interval, minor, major);
+      traceContours(field, cols, rows, INTERVAL, minor, major);
       ctx.clearRect(0, 0, width, height);
       ctx.strokeStyle = color;
       ctx.lineCap = "round";
@@ -447,16 +439,14 @@ export default function TopoBackground({
       }
       const settling = hillMoving || ripples.length > 0;
 
-      time += dt * speed;
+      time += dt;
       // The drift alone is slow; half the frame rate looks the same and
       // costs half as much. Anything following the hand gets every frame.
       if (settling || now - lastPaint >= IDLE_FRAME_MS) {
         paint(now);
         lastPaint = now;
       }
-      if (speed > 0 || settling) {
-        raf = requestAnimationFrame(frame);
-      }
+      raf = requestAnimationFrame(frame);
     };
 
     const start = () => {
@@ -532,7 +522,7 @@ export default function TopoBackground({
       }
       start();
     };
-    if (interactive && !reduceMotion) {
+    if (!reduceMotion) {
       root.addEventListener("pointermove", onMove);
       root.addEventListener("pointerleave", onLeave);
       root.addEventListener("pointerdown", onDown);
@@ -548,7 +538,7 @@ export default function TopoBackground({
       root.removeEventListener("pointerleave", onLeave);
       root.removeEventListener("pointerdown", onDown);
     };
-  }, [interval, speed, interactive, seed]);
+  }, []);
 
   return (
     <div

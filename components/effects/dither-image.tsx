@@ -12,8 +12,8 @@ const DEVELOP_MS = 1400;
 
 /**
  * A photo printed in the same ordered dither as the mountain range: the image
- * is sampled down to a grid of `pixel`-sized cells and each cell's brightness
- * is mapped across `tones` (darkest first) with the 8×8 Bayer matrix.
+ * is sampled down to one cell per CSS pixel and each cell's brightness is
+ * mapped across `tones` (darkest first) with the 8×8 Bayer matrix.
  *
  * The print develops from dark the first time it scrolls into view.
  *
@@ -25,13 +25,11 @@ export default function DitherImage({
   src,
   alt,
   tones,
-  pixel = 1,
   className,
 }: {
   src: string;
   alt: string;
   tones: readonly string[];
-  pixel?: number;
   className?: string;
 }) {
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -93,12 +91,12 @@ export default function DitherImage({
     const sample = () => {
       if (!photo.naturalWidth) return;
       const rect = wrap.getBoundingClientRect();
-      cols = Math.max(8, Math.ceil(rect.width / pixel));
-      rows = Math.max(8, Math.ceil(rect.height / pixel));
+      cols = Math.max(8, Math.ceil(rect.width));
+      rows = Math.max(8, Math.ceil(rect.height));
       canvas.width = cols;
       canvas.height = rows;
-      canvas.style.width = `${cols * pixel}px`;
-      canvas.style.height = `${rows * pixel}px`;
+      canvas.style.width = `${cols}px`;
+      canvas.style.height = `${rows}px`;
 
       const s = Math.max(cols / photo.naturalWidth, rows / photo.naturalHeight);
       const w = photo.naturalWidth * s;
@@ -149,7 +147,7 @@ export default function DitherImage({
     };
     // The narrowest copy at least as wide as the grid. The photos share the
     // cards' 4:3, so the width is the side that matters.
-    const need = Math.ceil(wrap.getBoundingClientRect().width / pixel);
+    const need = Math.ceil(wrap.getBoundingClientRect().width);
     const copies = srcSet.split(", ").map((entry) => {
       const [url, width] = entry.split(" ");
       return { url, width: parseInt(width) || Infinity };
@@ -162,7 +160,7 @@ export default function DitherImage({
       resize.disconnect();
       view.disconnect();
     };
-  }, [srcSet, toneKey, pixel]);
+  }, [srcSet, toneKey]);
 
   return (
     <div

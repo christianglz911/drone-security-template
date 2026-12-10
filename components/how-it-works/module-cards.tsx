@@ -206,18 +206,18 @@ export default function ModuleCards({ live }: Live) {
         <li
           key={title}
           className={cn(
-            "flex w-[240px] shrink-0 snap-center flex-col overflow-hidden rounded-card border border-white/10 bg-panel md:w-auto",
+            "flex w-[240px] shrink-0 snap-center max-md:short:w-[clamp(190px,48svh,240px)] flex-col overflow-hidden rounded-card border border-white/10 bg-panel md:w-auto",
             live ? "motion-safe:animate-rise" : "opacity-0",
           )}
           style={{ animationDelay: `${i * 0.1}s` }}
         >
-          <div className="flex aspect-[564/410] items-center justify-center overflow-hidden bg-white/[0.03] bg-[radial-gradient(rgb(255_255_255/0.2)_1px,transparent_1px)] bg-[size:32px_32px] p-5">
+          <div className="flex aspect-[564/410] items-center justify-center overflow-hidden bg-white/[0.03] bg-[radial-gradient(rgb(255_255_255/0.2)_1px,transparent_1px)] bg-[size:32px_32px] p-5 short:p-3">
             <Visual live={live} />
           </div>
-          <div className="flex flex-col gap-2 p-5">
-            <span className="font-mono text-xs tracking-[0.2em] text-brand-bright">00{i + 1}</span>
+          <div className="flex flex-col gap-2 p-5 short:p-3">
+            <span className="font-mono text-xs tracking-[0.2em] text-brand-bright short:hidden">00{i + 1}</span>
             <h3 className="text-lg leading-tight font-medium tracking-tight xl:text-xl">{title}</h3>
-            <p className="text-sm leading-relaxed text-white/60">{body}</p>
+            <p className="text-sm leading-relaxed text-white/60 short:sr-only">{body}</p>
           </div>
         </li>
       ))}

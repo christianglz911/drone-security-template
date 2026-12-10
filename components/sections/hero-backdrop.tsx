@@ -6,7 +6,7 @@ import HeroVideo from "@/components/sections/hero-video";
 import { site } from "@/config/site";
 import { useScrollFrame } from "@/lib/use-scroll-frame";
 
-const { video, poster, videoSpeed } = site.hero;
+const { video, videoPhone, poster, videoSpeed } = site.hero;
 
 /**
  * The hero's moving backdrop: the aerial video, a shade, and the contour map
@@ -30,6 +30,7 @@ export default function HeroBackdrop({ children }: { children: ReactNode }) {
       <HeroVideo
         className="absolute inset-0 size-full object-cover"
         src={video}
+        phoneSrc={videoPhone}
         poster={poster}
         speed={videoSpeed}
         paused={covered}

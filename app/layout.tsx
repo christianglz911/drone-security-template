@@ -4,13 +4,14 @@ import { site } from "@/config/site";
 import { themeVars } from "@/config/theme";
 import "./globals.css";
 
-export const metadata: Metadata = site.seo;
+const { url, ...seo } = site.seo;
+export const metadata: Metadata = { ...seo, metadataBase: url };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${fontVars} h-full snap-y snap-proximity antialiased motion-safe:scroll-smooth`}
+      className={`${fontVars} h-full antialiased motion-safe:scroll-smooth`}
       style={themeVars}
     >
       <body className="flex min-h-full flex-col">{children}</body>

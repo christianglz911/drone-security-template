@@ -12,18 +12,21 @@ const { nav, cta } = site.header;
 
 // Past this, the header takes a solid background and may tuck away.
 const SOLID_AFTER = 80;
+// How long without scrolling counts as stopped.
+const STOPPED_MS = 400;
 
 /**
  * The site header, fixed for the whole page. Clear over the hero, solid once
- * the page has scrolled. It tucks away while scrolling down and returns on
- * any scroll up, so it stays in reach without covering pinned sections. Below
- * lg the links move into a menu panel.
+ * the page has scrolled. It tucks away while scrolling down, and returns on
+ * any scroll up or once the scrolling stops. Below lg the links move into a
+ * menu panel.
  */
 export default function SiteHeader() {
   const [solid, setSolid] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [open, setOpen] = useState(false);
   const lastY = useRef(0);
+  const stopTimer = useRef(0);
 
   useScrollFrame(() => {
     const y = window.scrollY;
@@ -33,6 +36,8 @@ export default function SiteHeader() {
       setHidden(y > lastY.current && y > SOLID_AFTER * 4);
       lastY.current = y;
     }
+    window.clearTimeout(stopTimer.current);
+    stopTimer.current = window.setTimeout(() => setHidden(false), STOPPED_MS);
   });
 
   // Escape closes the menu.
@@ -51,6 +56,8 @@ export default function SiteHeader() {
         "fixed inset-x-0 top-0 z-50 text-white transition-[transform,background-color] duration-300",
         hidden && !open && "-translate-y-full",
         (solid || open) && "bg-ink/85 backdrop-blur-md",
+        // Scrolls when the menu is taller than the screen.
+        open && "max-h-svh overflow-y-auto overscroll-contain",
       )}
     >
       {/* Top shade so the nav reads over the brightest frames of the video. */}
@@ -63,7 +70,7 @@ export default function SiteHeader() {
       />
       <div className="gutter relative flex items-center justify-between py-5 sm:py-6">
         {/* "#top" glides back up the page; a link to "/" from "/" doesn't scroll. */}
-        <a href="#top" className="shrink-0" aria-label={`${site.name} home`}>
+        <a href="#top" onClick={() => setOpen(false)} className="shrink-0" aria-label={`${site.name} home`}>
           {site.logo ? (
             <Image {...site.logo} alt="" priority className="h-[17px] w-auto" />
           ) : (
@@ -80,7 +87,7 @@ export default function SiteHeader() {
               </li>
             ))}
           </ul>
-          <a href={cta.href} className={cn(BUTTON, "h-9 px-4")}>
+          <a href={cta.href} onClick={() => setOpen(false)} className={cn(BUTTON, "h-9 px-4")}>
             {cta.label}
           </a>
           <button

@@ -84,6 +84,14 @@ export default function ContactForm() {
         )}
       </Field>
 
+      {/* Spam trap: hidden from people, and anything typed in it drops the message. */}
+      <div aria-hidden="true" className="hidden">
+        <label>
+          Leave this empty
+          <input type="text" name="website" tabIndex={-1} autoComplete="off" />
+        </label>
+      </div>
+
       <p className="text-xs leading-relaxed text-white/65">
         {consent}{" "}
         <a href={privacy.href} className="text-white/80 underline underline-offset-2 hover:text-white">

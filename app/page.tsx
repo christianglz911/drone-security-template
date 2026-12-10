@@ -13,8 +13,6 @@ export default function Home() {
     <>
       <SiteHeader />
       <main className="flex-1 bg-ink">
-        {/* Snap point for the top of the page; the sticky hero can't be one. */}
-        <div aria-hidden="true" className="h-0 snap-start" />
         {/* Delete a line to drop that section, and its links in config/site.ts. */}
         <Hero />
         <WhatWeDo />

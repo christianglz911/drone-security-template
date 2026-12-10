@@ -24,6 +24,11 @@ export const site = {
   seo: {
     title: `${name} | Drone Security`,
     description: "Autonomous drones that watch your sites and respond to alarms, day and night.",
+    /**
+     * Your web address, such as "https://example.com". Shared links need it to
+     * find their picture (app/opengraph-image.tsx). On Vercel it can stay null.
+     */
+    url: null as string | null,
   },
 
   header: {
@@ -42,7 +47,9 @@ export const site = {
     body: "Autonomous drones that patrol your sites, check every alarm and show you what's happening as it happens.",
     tags: ["Patrol", "Detect", "Verify", "Report"],
     video: "/videos/hero.mp4",
-    /** Shown until the video loads. */
+    /** A smaller copy for phones; square works best. Leave null to use the same one. */
+    videoPhone: "/videos/hero-phone.mp4" as string | null,
+    /** Shown until the video loads, and instead of it with "reduce motion" on. */
     poster: "/images/hero-poster.jpg",
     /** 1 is real time. */
     videoSpeed: 0.7,
@@ -118,7 +125,10 @@ export const site = {
       width: 2000,
       height: 588,
     },
-    /** Steps 1 to 3: the scene behind, and what the drone finds in it. */
+    /**
+     * Steps 1 to 3: the scene behind, and what the drone finds in it. With a
+     * new photo, change every number here too: they aim the red box.
+     */
     scene: {
       src: "/images/how-it-works/landscape.webp",
       alt: "A pickup truck on a gravel road across an alpine pasture",
@@ -159,18 +169,18 @@ export const site = {
 
   team: {
     title: "Meet the team",
-    /** Square portraits work best. They are shown in black and white. */
+    /** Portraits a little taller than wide work best. They are shown in black and white. */
     members: [
       {
         name: "Alex Morgan",
         role: "CEO",
-        photo: "/images/team/portrait-1.svg",
+        photo: "/images/team/portrait-1.webp",
         background: ["Previous role, Company", "Second highlight", "Degree, University"],
       },
       {
         name: "Sam Rivera",
         role: "CTO",
-        photo: "/images/team/portrait-2.svg",
+        photo: "/images/team/portrait-2.webp",
         background: ["Previous role, Company", "Second highlight", "Degree, University"],
       },
     ],

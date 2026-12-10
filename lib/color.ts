@@ -1,7 +1,7 @@
 /** Hex → [r, g, b] in 0–255. Throws on anything that isn't #rgb / #rrggbb. */
 export function hexToRgb(hex: string) {
   const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex.trim());
-  if (!m) throw new Error(`"${hex}" isn't a hex colour like #288f1e.`);
+  if (!m) throw new Error(`"${hex}" isn't a hex colour like #26871c.`);
   const h = m[1].length === 3 ? m[1].replace(/./g, "$&$&") : m[1];
   return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
 }

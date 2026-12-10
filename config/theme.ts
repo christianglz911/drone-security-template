@@ -8,7 +8,7 @@ import { mix, ramp } from "@/lib/color";
 
 export const theme = {
   /** Buttons, and accents on light sections. White text must be readable on it. */
-  brand: "#288f1e",
+  brand: "#26871c",
   /** Accents on dark sections. A lighter take on `brand`. */
   brandBright: "#7ee26f",
   /** The faintest tint of `brand`. */

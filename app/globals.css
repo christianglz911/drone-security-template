@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Short screens, such as a phone held sideways. */
+@custom-variant short (@media (max-height: 660px));
+
 /* The colours and typefaces come from config/theme.ts and config/fonts.ts. */
 @theme inline {
   --color-brand: var(--brand);
@@ -18,7 +21,9 @@
 }
 
 :root {
-  --hero-height: max(640px, 45.4vw);
+  /* Never taller than the screen: the hero is pinned, so the rest of it
+     could not be scrolled to. */
+  --hero-height: min(max(640px, 45.4vw), 100svh);
   /* How far the next section rides up over the hero. */
   --hero-overlap: 43px;
 }

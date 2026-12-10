@@ -1,6 +1,5 @@
 import type { CSSProperties } from "react";
 import { theme } from "@/config/theme";
-import { cn } from "@/lib/cn";
 
 /**
  * The HUD kit: every overlay on the page draws from these. Two line weights,
@@ -11,8 +10,9 @@ export const HUD = {
   line: 1,
   /** Emphasis: brackets and outlines. */
   stroke: 2,
-  /** Length of a corner bracket's arms, in px. */
+  /** Length of a corner bracket's arms, and how far out it sits, in px. */
   bracket: 14,
+  bracketOffset: 10,
   color: {
     /** The system working: tracking, OK, live. */
     system: theme.brandBright,
@@ -20,8 +20,6 @@ export const HUD = {
     alert: theme.alert,
     /** Degraded, low, watch. */
     warn: theme.warn,
-    /** Plain overlay, no state. */
-    neutral: "#ffffff",
   },
 } as const;
 
@@ -41,26 +39,19 @@ const SETS: Record<"all" | "top", Corner[]> = {
   top: ["top-left", "top-right"],
 };
 
-/**
- * Corner brackets around the nearest positioned parent, `offset` px outside
- * its edges (negative to sit inside).
- */
+/** Corner brackets just outside the nearest positioned parent. */
 export function HudBrackets({
   tone = "system",
   corners = "all",
-  offset = 12,
-  className,
 }: {
   tone?: HudTone;
   corners?: "all" | "top";
-  offset?: number;
-  className?: string;
 }) {
   return (
     <span
       aria-hidden="true"
-      className={cn("pointer-events-none absolute", className)}
-      style={{ inset: -offset }}
+      className="pointer-events-none absolute"
+      style={{ inset: -HUD.bracketOffset }}
     >
       {SETS[corners].map((corner) => (
         <span

@@ -7,6 +7,7 @@ import ModuleCards from "@/components/how-it-works/module-cards";
 import ReportTable from "@/components/how-it-works/report-table";
 import Reticle from "@/components/how-it-works/reticle";
 import { site } from "@/config/site";
+import { cn } from "@/lib/cn";
 import { clamp01, easeInOut, lerp, progress, type Range } from "@/lib/math";
 import { useScrollFrame } from "@/lib/use-scroll-frame";
 
@@ -17,8 +18,6 @@ const OPERATOR_LEAVES: Range = [0.12, 0.22];
 const DRONE_LEAVES: Range = [0.34, 0.44];
 const TO_REPORTS: Range = [0.56, 0.65];
 const TO_SETUP: Range = [0.76, 0.88];
-// Where each step rests, used as snap points.
-const HOLDS = [0.06, 0.28, 0.5, 0.705, 0.94];
 // When each step's copy is shown: fade in, fade out (around the transitions).
 const COPY: (Range | null)[][] = [
   [null, [0.1, 0.15]],
@@ -36,7 +35,6 @@ const ZOOM_ORIGIN = { x: 0.34, y: 0.47 };
 const RETICLE_SPAN = 1.7;
 // The lock's side relative to the target, and the contact alert beside it.
 const LOCK_SPAN = 1.2;
-const ALERT_WIDTH = 260;
 const ALERT_GAP = 24;
 
 /** The current UTC time, as 2026-01-31 23:59:59Z. */
@@ -83,6 +81,7 @@ export default function HowItWorks() {
     }
 
     const rect = section.getBoundingClientRect();
+    const alertWidth = alert.offsetWidth;
     const travel = rect.height - window.innerHeight;
     const p = travel > 0 ? clamp01(-rect.top / travel) : 0;
     const o = easeInOut(progress(p, OPERATOR_LEAVES));
@@ -107,11 +106,12 @@ export default function HowItWorks() {
     // take its place.
     const feed = r * (1 - s);
     reports.style.opacity = feed.toFixed(3);
-    reports.style.transform = `translate(-50%, calc(-50% + ${((1 - r) * 40).toFixed(1)}px)) scale(${(1 - 0.06 * s).toFixed(4)})`;
+    reports.style.transform = `translate(-50%, ${((1 - r) * 40).toFixed(1)}px) scale(${(1 - 0.06 * s).toFixed(4)})`;
     reports.style.visibility = feed > 0.01 ? "visible" : "hidden";
     modules.style.opacity = s.toFixed(3);
-    modules.style.transform = `translateY(calc(-50% + ${((1 - s) * 30).toFixed(1)}px))`;
-    modules.style.visibility = s > 0.01 ? "visible" : "hidden";
+    modules.style.transform = `translateY(${((1 - s) * 30).toFixed(1)}px)`;
+    // Not hidden, so screen readers can reach the cards at any time.
+    modules.style.pointerEvents = s > 0.01 ? "auto" : "none";
 
     // Pin the overlays to the target: through object-cover, then the push in.
     const w = land.clientWidth;
@@ -137,11 +137,11 @@ export default function HowItWorks() {
     lock.style.top = `${(cy - side / 2).toFixed(1)}px`;
     lock.style.width = lock.style.height = `${side.toFixed(1)}px`;
     const right = cx + side / 2 + ALERT_GAP;
-    if (right + ALERT_WIDTH + 16 <= w) {
+    if (right + alertWidth + 16 <= w) {
       alert.style.left = `${right.toFixed(1)}px`;
       alert.style.top = `${(cy - side / 2).toFixed(1)}px`;
     } else {
-      alert.style.left = `${Math.min(Math.max(16, cx - ALERT_WIDTH / 2), w - ALERT_WIDTH - 16).toFixed(1)}px`;
+      alert.style.left = `${Math.min(Math.max(16, cx - alertWidth / 2), w - alertWidth - 16).toFixed(1)}px`;
       alert.style.top = `${(cy - side / 2 - 16 - (alert.offsetHeight || 110)).toFixed(1)}px`;
     }
 
@@ -165,7 +165,6 @@ export default function HowItWorks() {
       if (!el) return;
       el.style.opacity = shown[i].toFixed(3);
       el.style.transform = `translateY(${((1 - shown[i]) * 16).toFixed(1)}px)`;
-      el.style.visibility = shown[i] > 0.01 ? "visible" : "hidden";
     });
   });
 
@@ -177,16 +176,6 @@ export default function HowItWorks() {
       className="relative z-10 bg-ink text-white"
       style={{ height: `${LENGTH * 100}svh` }}
     >
-      {/* Gentle snap points where each step rests. */}
-      {HOLDS.map((hold) => (
-        <div
-          key={hold}
-          aria-hidden="true"
-          className="absolute inset-x-0 h-0 snap-start"
-          style={{ top: `${hold * (LENGTH - 1) * 100}svh` }}
-        />
-      ))}
-
       <div className="sticky top-0 h-svh overflow-hidden">
         {/* Far: the scene, zooming in around its target. */}
         <div
@@ -262,46 +251,54 @@ export default function HowItWorks() {
         {/* Step four: the reports feed, over the darkened scene. */}
         <div
           ref={reportsRef}
-          className="invisible absolute top-[46%] left-1/2 w-[min(1150px,calc(100%-32px))] opacity-0 md:w-[min(1150px,74%)]"
+          className="invisible absolute top-36 short:top-32 left-1/2 w-[min(1150px,calc(100%-32px))] opacity-0 md:w-[min(1150px,74%)]"
         >
           <ReportTable live={reporting} />
         </div>
 
-        {/* Step five: the modules, dealt in as the feed steps back. */}
+        {/* Step five: the modules, dealt in as the feed steps back. Centred a
+            little above the middle, but never up into the label. */}
         <div
           ref={modulesRef}
-          className="invisible absolute inset-x-0 top-[46%] opacity-0"
+          className="pointer-events-none absolute inset-x-0 top-34 bottom-[calc(8%+8.5rem)] grid grid-cols-1 content-center-safe opacity-0 short:top-32 short:bottom-0"
         >
           <ModuleCards live={configuring} />
         </div>
 
         <h2
           id="how-it-works-title"
-          className="title-label absolute top-0 left-4 pt-8 text-white/80 sm:left-8 lg:pt-10"
+          className="title-label absolute top-24 left-4 text-white/80 sm:left-8 short:text-sm"
         >
           {title}
         </h2>
 
-        {/* The five steps share one spot and cross-fade. */}
-        <ol className="absolute bottom-10 left-4 grid max-w-[360px] sm:left-8 lg:bottom-14">
-          {steps.map((step, i) => (
-            <li
-              key={step.title}
-              ref={(el) => {
-                copyRefs.current[i] = el;
-              }}
-              className="col-start-1 row-start-1 flex flex-col gap-3 self-end"
-              style={{ opacity: i === 0 ? 1 : 0 }}
-            >
-              <span className="eyebrow text-brand-bright">
-                {`0${i + 1}`}
-              </span>
-              <div className="flex flex-col gap-2">
-                <h3 className="title-item">{step.title}</h3>
-                <p className="text-sm leading-relaxed text-white/70">{step.body}</p>
-              </div>
-            </li>
-          ))}
+        {/* The five steps share one spot and cross-fade. On short screens the
+            last two, whose scenes fill the stage, move up beside the label. */}
+        <ol className="pointer-events-none absolute right-4 bottom-10 left-4 grid sm:right-8 sm:left-8 lg:bottom-14 short:top-24">
+          {steps.map((step, i) => {
+            const beside = i >= 3;
+            return (
+              <li
+                key={step.title}
+                ref={(el) => {
+                  copyRefs.current[i] = el;
+                }}
+                className={cn(
+                  "col-start-1 row-start-1 flex max-w-[360px] flex-col gap-3 self-end",
+                  beside && "short:flex-row short:items-baseline short:gap-2 short:self-start short:justify-self-end",
+                )}
+                style={{ opacity: i === 0 ? 1 : 0 }}
+              >
+                <span className="eyebrow text-brand-bright">
+                  {`0${i + 1}`}
+                </span>
+                <div className="flex flex-col gap-2">
+                  <h3 className={cn("title-item", beside && "short:text-lg short:leading-none")}>{step.title}</h3>
+                  <p className={cn("text-sm leading-relaxed text-white/70", beside && "short:sr-only")}>{step.body}</p>
+                </div>
+              </li>
+            );
+          })}
         </ol>
       </div>
     </section>

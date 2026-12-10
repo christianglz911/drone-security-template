@@ -30,7 +30,7 @@ export default function WhatWeDo() {
     <ScrollReveal
       id="what-we-do"
       aria-labelledby="what-we-do-title"
-      className="relative z-10 flex snap-start flex-col overflow-hidden rounded-t-card bg-paper text-ink lg:h-[max(760px,100svh)]"
+      className="relative z-10 flex flex-col overflow-hidden rounded-t-card bg-paper text-ink lg:h-[max(760px,100svh)]"
       style={{ marginTop: "calc(-1 * var(--hero-overlap))" }}
     >
       <div
@@ -46,12 +46,12 @@ export default function WhatWeDo() {
       {/* 01, the large panel: the range with the copy over its open sky. */}
       <div className="relative min-h-[520px] flex-1">
         {/* Starts below the copy so the crests never run under the text. */}
-        <div className="absolute inset-x-0 top-[34%] bottom-0 sm:top-[22%]">
+        <div className="absolute inset-x-0 top-[34%] bottom-0 sm:top-[max(22%,150px)]">
           <DitherRange tones={RAMP_LIGHT} altimeterIcon={<Icon name="drone" />} />
         </div>
         {/* Pointer events pass through so the range stays interactive. */}
         <div
-          className="gutter pointer-events-none relative flex max-w-[620px] flex-col gap-4 pt-10 lg:pt-14"
+          className="gutter pointer-events-none relative flex max-w-[620px] flex-col gap-4 pt-24"
           style={CONTENT_FADE}
         >
           <span className="eyebrow text-brand">01</span>

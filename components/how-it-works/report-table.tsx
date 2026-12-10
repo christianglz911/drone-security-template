@@ -27,9 +27,9 @@ const ROWS: {
   { status: "warn", location: 0.75, activity: 0.69, battery: [6, "system"] },
 ];
 
-// Phones drop the activity column and pack the rest tighter.
+// Phones and tablets drop the activity column; phones pack the rest tighter.
 const COLUMNS =
-  "grid grid-cols-[0.8fr_2.2fr_1.9fr_2.6fr] items-center gap-x-2 px-3 md:grid-cols-[1.5fr_3.1fr_1.4fr_3fr_2.4fr] md:gap-x-0 md:px-10";
+  "grid grid-cols-[0.8fr_2.2fr_1.9fr_2.6fr] items-center gap-x-2 px-3 md:grid-cols-[1.5fr_3.1fr_1.9fr_2.4fr] md:gap-x-0 md:px-10 lg:grid-cols-[1.5fr_3.1fr_1.4fr_3fr_2.4fr]";
 
 // A placeholder for one value: a share of its column, or a fixed box.
 function Bar({
@@ -63,12 +63,12 @@ function Bar({
 export default function ReportTable({ live }: { live: boolean }) {
   return (
     <div aria-hidden="true" className="relative font-mono">
-      <HudBrackets corners="top" offset={10} />
+      <HudBrackets corners="top" />
 
       <div
         className={cn(
           COLUMNS,
-          "h-[52px] border-t border-white/10 bg-panel-alt text-xs text-white/45 md:h-[70px] md:text-[15px]",
+          "h-[52px] border-t border-white/10 bg-panel-alt text-xs text-white/45 md:h-[70px] md:text-[15px] short:h-9",
         )}
       >
         <span>{status}</span>
@@ -76,7 +76,7 @@ export default function ReportTable({ live }: { live: boolean }) {
           {location} <span className="hidden tracking-widest md:inline">•••</span>
         </span>
         <span>{time}</span>
-        <span className="hidden items-center justify-between pr-6 md:flex">
+        <span className="hidden items-center justify-between pr-6 lg:flex">
           {activity} <span className="tracking-widest">•••</span>
         </span>
         <span className="whitespace-nowrap">{battery}</span>
@@ -89,7 +89,7 @@ export default function ReportTable({ live }: { live: boolean }) {
             key={i}
             className={cn(
               COLUMNS,
-              "h-12 md:h-[60px]",
+              "h-12 md:h-[clamp(40px,6.2svh,60px)] short:h-[clamp(24px,6.2svh,60px)]",
               i % 2 ? "bg-panel-alt" : "bg-panel",
               live ? "motion-safe:animate-slide" : "opacity-0",
             )}
@@ -111,7 +111,7 @@ export default function ReportTable({ live }: { live: boolean }) {
               <span className="leading-none">:</span>
               <Bar bright={r.status === "alert"} className="w-[22px]" />
             </span>
-            <span className="hidden pr-6 md:block">
+            <span className="hidden pr-6 lg:block">
               <Bar width={r.activity} bright={r.status === "alert"} />
             </span>
             <span className="flex gap-[3px]">
