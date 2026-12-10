@@ -1,5 +1,6 @@
 import DitherImage from "@/components/effects/dither-image";
 import Hills from "@/components/effects/hills";
+import SlideUpList from "@/components/effects/slide-up-list";
 import Headline from "@/components/ui/headline";
 import { site } from "@/config/site";
 import { RAMP_DARK } from "@/config/theme";
@@ -27,7 +28,7 @@ export default function Applications() {
         <Headline text={title} accent="text-brand-bright" />
       </h2>
 
-      <ul className="relative mt-14 grid gap-4 md:grid-cols-3 lg:mt-20 lg:gap-5">
+      <SlideUpList className="mt-14 grid gap-4 md:grid-cols-3 lg:mt-20 lg:gap-5">
         {items.map((item) => (
           <li
             key={item.title}
@@ -49,7 +50,7 @@ export default function Applications() {
             </div>
           </li>
         ))}
-      </ul>
+      </SlideUpList>
     </section>
   );
 }
