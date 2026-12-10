@@ -3,7 +3,9 @@
 A one-page website for a drone or aerial security company, built with Next.js
 and Tailwind CSS. It has no other dependencies.
 
-![The home page, the What we do section and the How it works scene](.github/preview.webp)
+**[See the live preview](https://www.designconcept.space/)**
+
+[![The home page, the What we do section and the How it works scene](.github/preview.webp)](https://www.designconcept.space/)
 
 - **Easy to make yours.** All the words, links and images are in one file.
 - **Recolors itself.** Change two colors and the buttons, mountains, photos
